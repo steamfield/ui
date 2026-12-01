@@ -79,6 +79,7 @@ Scaffold implements `state.ts` fully (S: small pure rules every lane needs), stu
 ### Phase 1: static star button (MVP)
 
 Scaffold: c3f73ba6b916f7413ac1488991e8e38abbd5d034
+Tag: github-star-phase-1
 Demo: `bun run playground`, open the github-star page: compact and split buttons at 0, 99, 100, 1234 and 48,900 stars, with and without a note, in light and dark.
 Test cases:
 - state: 99 at threshold 100 -> uncounted, value null; 100 -> counted "100"; 1234 -> "1.2K"; 48900 -> "48.9K"; 1_250_000 -> "1.3M"; null/undefined -> uncounted; threshold 0 and stars 0 -> counted "0"; locale "de-DE" 1234 -> "1234" style per Intl.
