@@ -26,7 +26,7 @@ Nothing is installed for you. Add the peers for the subpaths you use.
 
 | Subpath | Needs |
 | --- | --- |
-| `script`, `sequencer`, `playback`, `copy`, `tabs`, `reveal`, `docs`, `consent`, `human-gate` | nothing |
+| `script`, `sequencer`, `playback`, `copy`, `tabs`, `reveal`, `docs`, `consent`, `github-star`, `human-gate` | nothing |
 | `react/*` | `react` `^19.2` (and `react-dom` to render; `@types/react` `^19.2` for TypeScript) |
 | `markdown` | `satteri` `^0.10.5`, `github-slugger` `^2.0.0`; `shiki` `^4.5.0` for its types |
 | `vue/*` | `vue` `^3.5` |
@@ -46,6 +46,7 @@ import "@steamfield/ui/react/install-tabs/styles.css";
 import "@steamfield/ui/reveal/styles.css";
 import "@steamfield/ui/markdown/styles.css";
 import "@steamfield/ui/consent/styles.css";
+import "@steamfield/ui/github-star/styles.css";
 ```
 
 | Stylesheet | For |
@@ -58,6 +59,7 @@ import "@steamfield/ui/consent/styles.css";
 | `reveal/styles.css` | `reveal` |
 | `markdown/styles.css` | `markdown` |
 | `consent/styles.css` | `consent`, `react/consent` |
+| `github-star/styles.css` | `react/github-star`, and your own markup that follows its data-part contract |
 
 The package has `"sideEffects": ["**/*.css"]`, so unused JavaScript tree-shakes and stylesheets are kept.
 
@@ -991,6 +993,127 @@ Pass a stable store, created once outside render (at module level or in `useStat
 ### Without JavaScript
 
 Nothing renders.
+
+## github-star
+
+```ts
+import "@steamfield/ui/github-star/styles.css";
+import { fetchStarCount, formatStarCount, repoUrl, starButtonState } from "@steamfield/ui/github-star";
+import type {
+  FetchStarCountOptions,
+  StarButtonState,
+  StarButtonStateOptions,
+  StarButtonVariant,
+  StarButtonView,
+} from "@steamfield/ui/github-star";
+```
+
+A link to a GitHub repo that asks for a star and shows the star count once the count is worth showing. Fetch the count at build time and render the button as static markup; it needs no JavaScript in the browser.
+
+```ts
+const stars = await fetchStarCount("owner/name", { token: process.env.GITHUB_TOKEN });
+// then <GitHubStarButton repo="owner/name" stars={stars} />
+```
+
+- `starButtonState({ stars, threshold, locale })` returns `{ state, value }`: `"counted"` with the formatted count when `stars` is known and at least `threshold` (default `100`), otherwise `"uncounted"` with `value: null`. A negative or fractional `stars`, a negative or non-finite `threshold`, a locale `Intl` rejects, or an unknown key throws `invalid_option` naming the field.
+- `formatStarCount(stars, locale?)` formats the short way GitHub does: `999`, `1.2K`, `48.9K`, `1.3M` in `"en-US"` (the default), `48.900` in `"de-DE"`.
+- `repoUrl(repo)` returns `https://github.com/<owner>/<name>`, throwing `invalid_option` on `repo` unless it is two segments of letters, digits, `.`, `_` or `-`.
+- `fetchStarCount(repo, options?)` reads the count from GitHub's REST API, in Node or the browser. It resolves `null` whenever GitHub doesn't answer with one (rate limit, missing repo, network error, abort, unexpected body), so a failed fetch renders the uncounted button rather than breaking the build. It rejects only on invalid arguments: a bad `repo`, a non-string `token` or an unknown option key, as `invalid_option`.
+
+| Option | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `token` | `string` | none | A GitHub token, sent as `Authorization: Bearer`. Without one GitHub allows 60 requests an hour per IP, which a build of many pages or a shared CI runner can use up |
+| `fetch` | `typeof fetch` | `globalThis.fetch` | The fetch to use |
+| `signal` | `AbortSignal` | none | Cancels the request; an aborted request resolves `null` |
+
+### Why there is a threshold
+
+A low count can put people off trying a project: "Star 3" reads as "nobody uses this". Below the threshold the button still asks for a star, just without a number, and the number appears once it helps. Raise `threshold` for a project whose audience expects a big number; set it to `0` to always show the count.
+
+### Markup
+
+```html
+<a data-part="github-star" data-variant="compact" data-state="counted"
+   data-repo="owner/name" data-threshold="100" data-locale="en-US"
+   href="https://github.com/owner/name">
+  <span data-part="github-star-icon" aria-hidden="true"><svg>...</svg></span>
+  <span data-part="github-star-label">Star</span>
+  <span data-part="github-star-count">
+    <span data-part="github-star-value">1.2K</span><span data-part="github-star-unit"> stars</span>
+  </span>
+</a>
+```
+
+With a note, the link and the note are wrapped: `<span data-part="github-star-group">` holding the link and `<span data-part="github-star-note">`. When uncounted, `github-star-count` has the `hidden` attribute and an empty value. The link's accessible name is the label, value and unit ("Star 1.2K stars").
+
+| Part | Shows |
+| --- | --- |
+| `github-star` | The link. `data-variant` is `compact` or `split`, `data-state` is `counted` or `uncounted`; `data-repo`, `data-threshold` and `data-locale` record its inputs |
+| `github-star-icon` | The GitHub mark, 16px beside 13px text |
+| `github-star-label` | "Star". Visually hidden on a counted compact button, but still part of its name |
+| `github-star-count` | The count, `hidden` when uncounted. A divided segment in `split` |
+| `github-star-value` | The formatted number |
+| `github-star-unit` | " stars", always visually hidden; it completes the accessible name |
+| `github-star-group` | Wraps the link and the note, inline and wrapping |
+| `github-star-note` | The note, in smaller muted text |
+
+`compact` shows the mark and "Star", or the mark and the number once counted. `split` is GitHub's own shape: the mark and "Star", then the count in a segment behind a divider. Both are one line, 28px tall at the default 13px text, with a 1px border, and fit at 320px.
+
+Variables, each falling back to a base token, then to a system color or keyword:
+
+| Variable | Default | Used for |
+| --- | --- | --- |
+| `--sf-github-star-fg` | `--sf-fg` | Text and mark |
+| `--sf-github-star-bg` | `transparent` | Background |
+| `--sf-github-star-border` | `--sf-border` | Border and the split divider |
+| `--sf-github-star-hover-bg` | `--sf-surface` | Background on hover |
+| `--sf-github-star-count-bg` | `--sf-surface` | The split count segment |
+| `--sf-github-star-radius` | `--sf-radius`, then `0.375rem` | Corners |
+| `--sf-github-star-gap` | `0.5em` | Between mark and text, and between button and note |
+| `--sf-github-star-font-size` | `0.8125rem` | Text size; the button's height and padding follow it |
+
+The note uses `--sf-muted`. The focus outline is 2px in `--sf-focus`, then `--sf-accent`. Hover fades the background over 150ms only when motion is allowed.
+
+### Where to put it
+
+- **Nav:** `compact`, at the right end of the bar, where a "GitHub" text link would go.
+- **Footer:** `split`.
+- **Content body:** `split` with a `note`, right after a moment of value, such as the install command or the end of a quickstart: "If this saved you time, a star helps others find it."
+
+It links to the repo page because GitHub has no link that stars a repo directly; the reader stars it there. Fetch the count at build time, with a token if the build makes many requests, and pass it as `stars`.
+
+### Refreshing the count
+
+A browser refresh of a built page's count (`enhanceStarButtons`) is documented in the next release.
+
+### Without JavaScript
+
+The button is a plain link with the count it was built with.
+
+## react/github-star
+
+```ts
+import { GitHubStarButton } from "@steamfield/ui/react/github-star";
+import type { GitHubStarButtonLabels, GitHubStarButtonProps } from "@steamfield/ui/react/github-star";
+```
+
+`<GitHubStarButton repo="owner/name" stars={stars} />` renders the markup above with no effects, so it server-renders as static HTML. Other anchor attributes (`className`, `rel`, `target`, `aria-*`) pass through to the link. A bad prop throws `invalid_option` during render, naming `repo`, `stars`, `threshold`, `variant` or `locale`.
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `repo` | `string` | required | The repo as `owner/name` |
+| `stars` | `number \| null` | none | The star count, usually fetched at build time. `null` or absent renders the uncounted button |
+| `threshold` | `number` | `100` | The smallest count worth showing |
+| `variant` | `"compact" \| "split"` | `"compact"` | |
+| `labels` | `{ star?, unit? }` | `"Star"`, `"stars"` | The visible label and the announced unit |
+| `note` | `ReactNode` | none | One line beside the button, outside the link; wraps both in `github-star-group` |
+| `icon` | `ReactNode` | the GitHub mark | Replaces the mark; `null` renders no icon part |
+| `href` | `string` | `repoUrl(repo)` | Overrides the link, for example to route it through your own redirect |
+| `locale` | `string` | `"en-US"` | Locale for the count |
+
+### Without JavaScript
+
+The same static link.
 
 ## human-gate
 
