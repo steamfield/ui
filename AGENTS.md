@@ -42,10 +42,12 @@ src/
   tabs/           createTabs; internal createTabsState (selection, hash, events) and key rules
   consent/        createConsentStore (cookie decision shared across subdomains), mountConsentBanner;
                   internal createConsentBannerState (delay, motion, open/close) and cookie.ts
+  github-star/    GitHub star button rules (state.ts: threshold, compact count, repo link), fetchStarCount
+                  (fetch.ts) and the localStorage count cache (cache.ts)
   reveal/ markdown/ docs/   framework-free cores (plain DOM or pure functions)
   agent-demo/     no entry: controller.ts (createDemoController, the state machine both bindings
                   adapt), core.ts (labels, glyphs, beat text) and styles.css (the data-part contract)
-  react/          React wrappers: agent-demo, window, playback, copy, tabs, install-tabs, consent
+  react/          React wrappers: agent-demo, window, playback, copy, tabs, install-tabs, consent, github-star
   vue/            Vue binding for the agent demo (decks)
   internal/       private helpers; never exported from an entry
 tests/            tooling tests (export map, dependency graph, public API pins, boundaries, CSS contract)

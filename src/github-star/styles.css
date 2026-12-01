@@ -1,0 +1,6 @@
+/* GitHub star button. Styled in phase 1 lane b. */
+@layer sf {
+  :where([data-part="github-star"]) {
+    display: inline-flex;
+  }
+}

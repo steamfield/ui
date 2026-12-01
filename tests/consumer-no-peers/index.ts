@@ -13,6 +13,7 @@ import {
   pickGif,
   pickInlineGif,
 } from "@steamfield/ui/gif";
+import { fetchStarCount, starButtonState } from "@steamfield/ui/github-star";
 import { createHumanGate, humanGate } from "@steamfield/ui/human-gate";
 import { createPlaybackGate } from "@steamfield/ui/playback";
 import { initReveal, motionTokens, revealGateHash, revealGateScript } from "@steamfield/ui/reveal";
@@ -51,6 +52,13 @@ gate.destroy();
 const consent = createConsentStore({ domain: "example.com" });
 check(consent.getState() === null, "consent without a document");
 mountConsentBanner(consent)();
+
+// github-star: pure rules, and a fetch with no network resolves null.
+check(starButtonState({ stars: 100 }).value === "100", "github-star state");
+check(
+  (await fetchStarCount("o/n", { fetch: () => Promise.reject(new Error("x")) })) === null,
+  "fetch",
+);
 
 // human-gate: without a window it stays closed until markHuman, then lets events through.
 check(!humanGate.isHuman(), "human-gate starts closed");

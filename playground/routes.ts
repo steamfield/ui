@@ -12,6 +12,7 @@ export const ROUTES = [
   "markdown",
   "consent",
   "gif",
+  "github-star",
 ] as const;
 
 export type Route = (typeof ROUTES)[number];

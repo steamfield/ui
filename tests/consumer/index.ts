@@ -23,6 +23,14 @@ import {
   pickInlineGif,
 } from "@steamfield/ui/gif";
 import {
+  type FetchStarCountOptions,
+  fetchStarCount,
+  formatStarCount,
+  repoUrl,
+  type StarButtonView,
+  starButtonState,
+} from "@steamfield/ui/github-star";
+import {
   createHumanGate,
   type GatedEvent,
   HUMAN_SIGNALS,
@@ -54,6 +62,7 @@ import {
   type GifProps,
   type GifReducedBehavior,
 } from "@steamfield/ui/react/gif";
+import { GitHubStarButton, type GitHubStarButtonProps } from "@steamfield/ui/react/github-star";
 import { type InstallOption, InstallTabs } from "@steamfield/ui/react/install-tabs";
 import { type PlaybackRef, useCountUp, usePlayback } from "@steamfield/ui/react/playback";
 import { Tab, TabList, TabPanel, Tabs } from "@steamfield/ui/react/tabs";
@@ -122,6 +131,25 @@ try {
 } catch (thrown) {
   check(isLibraryError(thrown) && thrown.field === "maxAgeDays", "consent invalid_option");
 }
+
+// github-star: the rules are pure, and a fetch that fails resolves null instead of throwing.
+const starView: StarButtonView = starButtonState({ stars: 1234 });
+check(starView.state === "counted" && starView.value === "1.2K", "star count shown");
+check(starButtonState({ stars: 99 }).state === "uncounted", "star count hidden under threshold");
+check(formatStarCount(48_900) === "48.9K" && repoUrl("o/n") === "https://github.com/o/n", "star");
+const failingFetch: FetchStarCountOptions = { fetch: () => Promise.reject(new Error("offline")) };
+check((await fetchStarCount("o/n", failingFetch)) === null, "fetchStarCount resolves null");
+try {
+  starButtonState({ stars: -1 });
+  check(false, "stars -1 should throw");
+} catch (thrown) {
+  check(isLibraryError(thrown) && thrown.field === "stars", "github-star invalid_option");
+}
+
+// react/github-star: renders the link and count on the server.
+const starProps: GitHubStarButtonProps = { repo: "o/n", stars: 1234, variant: "split" };
+const starMarkup = renderToStaticMarkup(createElement(GitHubStarButton, starProps));
+check(starMarkup.includes('href="https://github.com/o/n"') && starMarkup.includes("1.2K"), "SSR");
 
 // human-gate: without a window nothing opens the gate but markHuman, and held events replay
 // through the attached client under their own uuid.

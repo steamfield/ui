@@ -41,6 +41,7 @@ const ALLOWED: Record<string, string[]> = {
   gif: [],
   consent: [],
   "human-gate": [],
+  "github-star": [],
   "react/playback": ["playback"],
   "react/copy": ["copy"],
   "react/gif": ["playback", "react/playback"],
@@ -48,6 +49,7 @@ const ALLOWED: Record<string, string[]> = {
   "react/install-tabs": ["react/tabs", "react/copy", "copy", "tabs"],
   "react/window": [],
   "react/consent": ["consent"],
+  "react/github-star": ["github-star"],
   "react/agent-demo": [
     "script",
     "sequencer",

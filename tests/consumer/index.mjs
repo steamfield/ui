@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { createConsentStore } from "@steamfield/ui/consent";
 import { copyText } from "@steamfield/ui/copy";
 import { pickGif, pickInlineGif } from "@steamfield/ui/gif";
+import { fetchStarCount, starButtonState } from "@steamfield/ui/github-star";
 import { isLibraryError, LibraryError } from "@steamfield/ui/script";
 
 function check(condition, message) {
@@ -63,3 +64,18 @@ for (const key of stylesheets) {
 }
 
 console.log("consumer (mjs): ok");
+
+// A repo or count of the wrong shape names its field, and so does a token that would break the header.
+for (const [call, field] of [
+  [() => starButtonState({ stars: "1234" }), "stars"],
+  [() => starButtonState({ treshold: 10 }), "treshold"],
+  [() => fetchStarCount("owner"), "repo"],
+  [() => fetchStarCount("o/n", { token: "a\nb" }), "token"],
+]) {
+  try {
+    await call();
+    check(false, `github-star ${field} should throw`);
+  } catch (error) {
+    check(isLibraryError(error) && error.field === field, `github-star ${field}`);
+  }
+}

@@ -67,5 +67,17 @@
       "data-copy-command",
       "tab-panel"
     ]
+  },
+  {
+    "entry": "github-star-vanilla.ts",
+    "present": ["https://github.com/"],
+    "absent": [
+      "react.transitional.element",
+      "data-sf-agent-demo",
+      "data-copy-command",
+      "tab-panel",
+      "sf:reveal-ready",
+      "consent-accept"
+    ]
   }
 ]

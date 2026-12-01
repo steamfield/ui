@@ -30,6 +30,7 @@ const api: Record<string, string[]> = {
     "pickGif",
     "pickInlineGif",
   ],
+  "github-star/index.ts": ["fetchStarCount", "formatStarCount", "repoUrl", "starButtonState"],
   "human-gate/index.ts": ["HUMAN_SIGNALS", "UNGATED_EVENTS", "createHumanGate", "humanGate"],
   "markdown/index.ts": [
     "callouts",
@@ -47,6 +48,7 @@ const api: Record<string, string[]> = {
   "react/consent/index.ts": ["ConsentBanner", "useConsent"],
   "react/copy/index.ts": ["CopyButton", "CopyCommand", "useCopy"],
   "react/gif/index.ts": ["Gif"],
+  "react/github-star/index.ts": ["GitHubStarButton"],
   "react/playback/index.ts": ["useCountUp", "usePlayback"],
   "reveal/index.ts": ["initReveal", "motionTokens", "revealGateHash", "revealGateScript"],
   "react/install-tabs/index.ts": ["InstallTabs"],
@@ -88,6 +90,13 @@ const types: Record<string, string[]> = {
     "SpyTocOptions",
   ],
   "gif/index.ts": ["GifTheme", "GifThemeMeta", "InlineGifKind", "PickGifOptions"],
+  "github-star/index.ts": [
+    "FetchStarCountOptions",
+    "StarButtonState",
+    "StarButtonStateOptions",
+    "StarButtonVariant",
+    "StarButtonView",
+  ],
   "human-gate/index.ts": [
     "DeferredCaptureOptions",
     "GatedEvent",
@@ -141,6 +150,12 @@ const types: Record<string, string[]> = {
   ],
   "react/copy/index.ts": ["CopyButtonProps", "CopyCommandProps", "UseCopyOptions", "UseCopyResult"],
   "react/gif/index.ts": ["GifLoadState", "GifProps", "GifReducedBehavior"],
+  "react/github-star/index.ts": [
+    "GitHubStarButtonLabels",
+    "GitHubStarButtonProps",
+    "StarButtonState",
+    "StarButtonVariant",
+  ],
   "react/install-tabs/index.ts": ["InstallOption", "InstallTabsLabels", "InstallTabsProps"],
   "react/playback/index.ts": [
     "PlaybackRef",

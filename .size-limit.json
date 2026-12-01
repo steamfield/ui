@@ -30,6 +30,12 @@
     "limit": "1 kB"
   },
   {
+    "name": "github-star",
+    "path": "dist/github-star/index.js",
+    "import": "{ fetchStarCount, starButtonState }",
+    "limit": "1.5 kB"
+  },
+  {
     "name": "copy",
     "path": "dist/copy/index.js",
     "import": "{ enhanceCopyButtons, copyText }",
@@ -92,6 +98,13 @@
     "import": "{ Gif }",
     "ignore": ["react", "react-dom"],
     "limit": "3.5 kB"
+  },
+  {
+    "name": "react/github-star",
+    "path": "dist/react/github-star/index.js",
+    "import": "{ GitHubStarButton }",
+    "ignore": ["react", "react-dom"],
+    "limit": "2 kB"
   },
   {
     "name": "react/playback",
