@@ -131,7 +131,7 @@ Depends on: phase 1
 
 | Lane | Size | Owns files | Reads | Tests | Model | Status | Branch | Done when |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| a | M | src/github-star/enhance.ts, src/github-star/enhance-regressions.test.ts | contracts, src/copy/enhance.ts | src/github-star/enhance.test.ts | opus | pending | | enhance tests pass |
+| a | M | src/github-star/enhance.ts, src/github-star/enhance-regressions.test.ts | contracts, src/copy/enhance.ts | src/github-star/enhance.test.ts | opus | merged | | enhance tests pass |
 
 Phase 2's playground section and README section are inline work while lane a runs. Its test cases and brief are written during phase 1; they cover: idle scheduling with fallback, one fetch per repo across duplicate buttons, cache hit skips fetch, count crossing the threshold both ways toggles `hidden`/`data-state`, failure leaves DOM untouched, saveData skips, cleanup aborts and cancels the idle callback, invalid `data-repo` skipped, `ttlMs` validation.
 
@@ -163,3 +163,4 @@ Per library phase: `bun run check` and `bun run test:a11y` green in the landing 
 - Lane 1c merged: accepted choices (unknown key checked before repo and token; non-string token is field `token`; cache helpers throw invalid_option on a bad repo). Its report found my cache test's `Storage.prototype` spy never reached happy-dom's localStorage; fixed the test on the landing branch.
 - Lane 1b merged after an inline check instead of a separate lane review (CSS, playground and docs only; the gate, axe and the final review cover it). Accepted: `--sf-github-star-bg` defaults to transparent rather than `--sf-bg`.
 - Builder agents isolate into the session's repo (steamfield), not steamfield-ui, so lanes run as general-purpose agents in worktrees created under steamfield-ui/.claude/worktrees/gs-<lane>.
+- Phase 2 ran inline (one unit of work). Mutations checked: abort ignored, no dedupe, saveData ignored, hidden not toggled, and refetch despite a fresh cache (survived at first; tightened the cache test to flush the idle queue). Core size budget set to 1.75 kB (measured 1.64 kB with the enhancer).

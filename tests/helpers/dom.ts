@@ -228,3 +228,29 @@ export function stubCookieJar(
     if (!refuse(value)) native(value.replace(/;\s*Max-Age=0(?=;|$)/i, "; Max-Age=-1"));
   });
 }
+
+/**
+ * A manual `requestIdleCallback`: callbacks queue until `flush()` runs them, `cancelIdleCallback`
+ * drops them, and `pending()` counts the ones still waiting.
+ */
+export function stubIdleCallback(): { flush(): void; pending(): number } {
+  const queue = new Map<number, IdleRequestCallback>();
+  let nextId = 1;
+  vi.stubGlobal("requestIdleCallback", (callback: IdleRequestCallback) => {
+    const id = nextId++;
+    queue.set(id, callback);
+    return id;
+  });
+  vi.stubGlobal("cancelIdleCallback", (id: number) => {
+    queue.delete(id);
+  });
+  return {
+    flush() {
+      for (const [id, callback] of [...queue]) {
+        queue.delete(id);
+        callback({ didTimeout: false, timeRemaining: () => 50 });
+      }
+    },
+    pending: () => queue.size,
+  };
+}

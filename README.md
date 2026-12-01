@@ -998,8 +998,15 @@ Nothing renders.
 
 ```ts
 import "@steamfield/ui/github-star/styles.css";
-import { fetchStarCount, formatStarCount, repoUrl, starButtonState } from "@steamfield/ui/github-star";
+import {
+  enhanceStarButtons,
+  fetchStarCount,
+  formatStarCount,
+  repoUrl,
+  starButtonState,
+} from "@steamfield/ui/github-star";
 import type {
+  EnhanceStarButtonsOptions,
   FetchStarCountOptions,
   StarButtonState,
   StarButtonStateOptions,
@@ -1018,7 +1025,7 @@ const stars = await fetchStarCount("owner/name", { token: process.env.GITHUB_TOK
 - `starButtonState({ stars, threshold, locale })` returns `{ state, value }`: `"counted"` with the formatted count when `stars` is known and at least `threshold` (default `100`), otherwise `"uncounted"` with `value: null`. A negative or fractional `stars`, a negative or non-finite `threshold`, a locale `Intl` rejects, or an unknown key throws `invalid_option` naming the field.
 - `formatStarCount(stars, locale?)` formats the short way GitHub does: `999`, `1.2K`, `48.9K`, `1.3M` in `"en-US"` (the default), `48.900` in `"de-DE"`.
 - `repoUrl(repo)` returns `https://github.com/<owner>/<name>`, throwing `invalid_option` on `repo` unless it is two segments of letters, digits, `.`, `_` or `-`.
-- `fetchStarCount(repo, options?)` reads the count from GitHub's REST API, in Node or the browser. It resolves `null` whenever GitHub doesn't answer with one (rate limit, missing repo, network error, abort, unexpected body), so a failed fetch renders the uncounted button rather than breaking the build. It rejects only on invalid arguments: a bad `repo`, a non-string `token` or an unknown option key, as `invalid_option`.
+- `fetchStarCount(repo, options?)` reads the count from GitHub's REST API, in Node or the browser. It resolves `null` whenever GitHub doesn't answer with one (rate limit, missing repo, network error, abort, unexpected body), so a failed fetch renders the uncounted button rather than breaking the build. It rejects only on invalid arguments: a bad `repo`, a `token` that is empty, not a string or contains a line break, or an unknown option key, as `invalid_option`.
 
 | Option | Type | Default | Meaning |
 | --- | --- | --- | --- |
@@ -1084,7 +1091,22 @@ It links to the repo page because GitHub has no link that stars a repo directly;
 
 ### Refreshing the count
 
-A browser refresh of a built page's count (`enhanceStarButtons`) is documented in the next release.
+A site that deploys rarely can keep the built count current in the browser:
+
+```ts
+import { enhanceStarButtons } from "@steamfield/ui/github-star";
+
+enhanceStarButtons(document);
+```
+
+`enhanceStarButtons(root, options?)` finds every `[data-part="github-star"][data-repo]` under `root` and returns a cleanup that cancels a pending request. A count fetched in the last `ttlMs` on any page of the site is read from `localStorage` (`sf-github-star:v1:<owner/name>`, lowercased) and applied at once. Otherwise it asks GitHub once per repo, however many buttons show it, when the browser is idle (`requestIdleCallback` with a 2 second timeout, or a zero timeout where that is missing), caches the answer and writes it into each button with that button's own `data-threshold` and `data-locale`, so a count can cross the threshold either way. A failed or rate-limited request leaves the built markup alone. With the browser's data saver on it applies only cached counts. A button with a missing or invalid `data-repo` is skipped.
+
+| Option | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `ttlMs` | `number` | 6 hours | How long a fetched count is reused. Negative or non-finite throws `invalid_option` |
+| `fetch` | `typeof fetch` | `globalThis.fetch` | The fetch to use |
+
+There is no `token` option: a token in browser code is public. Unauthenticated, GitHub allows each visitor 60 requests an hour, and the cache keeps a visitor well under that. The request sends the visitor's IP address to `api.github.com`, so mention it in the site's privacy notice.
 
 ### Without JavaScript
 

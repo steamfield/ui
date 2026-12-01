@@ -30,7 +30,13 @@ const api: Record<string, string[]> = {
     "pickGif",
     "pickInlineGif",
   ],
-  "github-star/index.ts": ["fetchStarCount", "formatStarCount", "repoUrl", "starButtonState"],
+  "github-star/index.ts": [
+    "enhanceStarButtons",
+    "fetchStarCount",
+    "formatStarCount",
+    "repoUrl",
+    "starButtonState",
+  ],
   "human-gate/index.ts": ["HUMAN_SIGNALS", "UNGATED_EVENTS", "createHumanGate", "humanGate"],
   "markdown/index.ts": [
     "callouts",
@@ -91,6 +97,7 @@ const types: Record<string, string[]> = {
   ],
   "gif/index.ts": ["GifTheme", "GifThemeMeta", "InlineGifKind", "PickGifOptions"],
   "github-star/index.ts": [
+    "EnhanceStarButtonsOptions",
     "FetchStarCountOptions",
     "StarButtonState",
     "StarButtonStateOptions",

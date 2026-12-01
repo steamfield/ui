@@ -32,8 +32,8 @@
   {
     "name": "github-star",
     "path": "dist/github-star/index.js",
-    "import": "{ fetchStarCount, starButtonState }",
-    "limit": "1.5 kB"
+    "import": "{ enhanceStarButtons, fetchStarCount, starButtonState }",
+    "limit": "1.75 kB"
   },
   {
     "name": "copy",

@@ -23,6 +23,8 @@ import {
   pickInlineGif,
 } from "@steamfield/ui/gif";
 import {
+  type EnhanceStarButtonsOptions,
+  enhanceStarButtons,
   type FetchStarCountOptions,
   fetchStarCount,
   formatStarCount,
@@ -139,6 +141,8 @@ check(starButtonState({ stars: 99 }).state === "uncounted", "star count hidden u
 check(formatStarCount(48_900) === "48.9K" && repoUrl("o/n") === "https://github.com/o/n", "star");
 const failingFetch: FetchStarCountOptions = { fetch: () => Promise.reject(new Error("offline")) };
 check((await fetchStarCount("o/n", failingFetch)) === null, "fetchStarCount resolves null");
+const enhanceOptions: EnhanceStarButtonsOptions = { ttlMs: 60_000 };
+check(typeof enhanceStarButtons === "function" && enhanceOptions.ttlMs === 60_000, "enhance");
 try {
   starButtonState({ stars: -1 });
   check(false, "stars -1 should throw");

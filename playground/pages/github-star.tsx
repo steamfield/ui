@@ -1,6 +1,7 @@
+import { enhanceStarButtons } from "@steamfield/ui/github-star";
 import { CopyCommand } from "@steamfield/ui/react/copy";
 import { GitHubStarButton } from "@steamfield/ui/react/github-star";
-import type { CSSProperties, ReactElement } from "react";
+import { type CSSProperties, type ReactElement, useEffect, useRef, useState } from "react";
 
 // The GitHub star button in both variants, at counts on each side of the threshold, inside a nav
 // bar, a footer and a paragraph of content.
@@ -95,6 +96,57 @@ export function GitHubStarPage(): ReactElement {
           />
         </div>
       </section>
+      <RefreshedSection />
     </>
+  );
+}
+
+// A made-up repo, answered by a local fetch that waits a second, so the page never calls GitHub.
+const DEMO_REPO = "steamfield/demo";
+const DEMO_COUNTS = [80, 1530, 120_400];
+const CACHE_KEY = `sf-github-star:v1:${DEMO_REPO}`;
+
+function RefreshedSection(): ReactElement {
+  const root = useRef<HTMLDivElement>(null);
+  const [round, setRound] = useState(0);
+  const [status, setStatus] = useState("Built with 80 stars; a cached count applies on load.");
+  useEffect(() => {
+    if (!root.current) return;
+    const answer = DEMO_COUNTS[(round % (DEMO_COUNTS.length - 1)) + 1] ?? 0;
+    const fetch = async (): Promise<Response> => {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      setStatus(`Fetched ${answer} stars and cached them.`);
+      return new Response(JSON.stringify({ stargazers_count: answer }));
+    };
+    return enhanceStarButtons(root.current, { fetch });
+  }, [round]);
+  const refetch = (): void => {
+    try {
+      localStorage.removeItem(CACHE_KEY);
+    } catch {
+      // Blocked storage just means there was nothing cached.
+    }
+    setStatus("Cache cleared; fetching again.");
+    setRound((value) => value + 1);
+  };
+  return (
+    <section className="pg-section" aria-labelledby="gs-refresh">
+      <h2 id="gs-refresh">Refreshed in the browser</h2>
+      <p>
+        Built with 80 stars, under the threshold. <code>enhanceStarButtons</code> fetches on idle (a
+        fake one-second fetch here), caches the answer for six hours and writes it into both
+        buttons. Reload the page and the cached count applies at once.
+      </p>
+      <div className="pg-row" ref={root} key={round}>
+        <GitHubStarButton repo={DEMO_REPO} stars={DEMO_COUNTS[0]} />
+        <GitHubStarButton repo={DEMO_REPO} stars={DEMO_COUNTS[0]} variant="split" />
+      </div>
+      <p>
+        <output>{status}</output>{" "}
+        <button type="button" onClick={refetch}>
+          Clear the cache and fetch again
+        </button>
+      </p>
+    </section>
   );
 }

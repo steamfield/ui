@@ -1,3 +1,5 @@
+export type { EnhanceStarButtonsOptions } from "./enhance.ts";
+export { enhanceStarButtons } from "./enhance.ts";
 export type { FetchStarCountOptions } from "./fetch.ts";
 export { fetchStarCount } from "./fetch.ts";
 export type {
