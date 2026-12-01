@@ -7,7 +7,9 @@ import { LibraryError } from "../internal/errors.ts";
 import { unknownOption } from "../internal/options.ts";
 import { readCachedCount, writeCachedCount } from "./cache.ts";
 import { fetchStarCount } from "./fetch.ts";
+import { STAR_BUTTON_PART, STAR_COUNT_PART, STAR_VALUE_PART } from "./markup.ts";
 import {
+  checkThreshold,
   DEFAULT_STAR_LOCALE,
   DEFAULT_STAR_THRESHOLD,
   formatStarCount,
@@ -24,7 +26,7 @@ export interface EnhanceStarButtonsOptions {
 }
 
 const DEFAULT_TTL_MS = 6 * 60 * 60 * 1000;
-const BUTTON_SELECTOR = '[data-part="github-star"][data-repo]';
+const BUTTON_SELECTOR = `[data-part="${STAR_BUTTON_PART}"][data-repo]`;
 // Idle callbacks can wait indefinitely on a busy page; the count is worth showing within seconds.
 const IDLE_TIMEOUT_MS = 2000;
 
@@ -109,9 +111,14 @@ function groupByRepo(root: ParentNode): RepoButtons[] {
 }
 
 function thresholdOf(element: HTMLElement): number {
-  const value = Number(element.dataset.threshold ?? Number.NaN);
-  const present = element.dataset.threshold?.trim() !== "";
-  return present && Number.isFinite(value) && value >= 0 ? value : DEFAULT_STAR_THRESHOLD;
+  const raw = element.dataset.threshold;
+  if (raw === undefined || raw.trim() === "") return DEFAULT_STAR_THRESHOLD;
+  try {
+    return checkThreshold(Number(raw));
+  } catch {
+    // A bad threshold in the markup falls back rather than leaving the count stale.
+    return DEFAULT_STAR_THRESHOLD;
+  }
 }
 
 function localeOf(element: HTMLElement): string {
@@ -156,9 +163,9 @@ function applyCount(group: RepoButtons, count: number): void {
   for (const { element, threshold, locale } of group.buttons) {
     const view = starButtonState({ stars: count, threshold, locale });
     element.dataset.state = view.state;
-    const countPart = element.querySelector<HTMLElement>('[data-part="github-star-count"]');
+    const countPart = element.querySelector<HTMLElement>(`[data-part="${STAR_COUNT_PART}"]`);
     if (countPart) countPart.hidden = view.state === "uncounted";
-    const valuePart = element.querySelector('[data-part="github-star-value"]');
+    const valuePart = element.querySelector(`[data-part="${STAR_VALUE_PART}"]`);
     if (valuePart) valuePart.textContent = view.value ?? "";
   }
 }

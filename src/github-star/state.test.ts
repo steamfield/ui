@@ -103,3 +103,10 @@ test("formatStarCount rounds to one decimal", () => {
   expect(formatStarCount(999)).toBe("999");
   expect(formatStarCount(999_999)).toBe("1M");
 });
+
+test.each([-1, Number.NaN, 1.5, Number.POSITIVE_INFINITY, null, "12"])(
+  "formatStarCount rejects %j",
+  (stars) => {
+    expect(() => formatStarCount(stars as never)).toThrow(invalid("stars"));
+  },
+);

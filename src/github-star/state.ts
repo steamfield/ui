@@ -27,8 +27,11 @@ export interface StarButtonStateOptions {
   readonly locale?: string | undefined;
 }
 
+/** The smallest count shown when no threshold is given. */
 export const DEFAULT_STAR_THRESHOLD = 100;
+/** The locale used when none is given. */
 export const DEFAULT_STAR_LOCALE = "en-US";
+/** Every variant name, in documentation order. */
 export const STAR_BUTTON_VARIANTS: readonly StarButtonVariant[] = ["compact", "split"];
 
 const REPO_SEGMENT = /^[A-Za-z0-9._-]+$/;
@@ -106,9 +109,11 @@ export function checkVariant(variant: unknown): StarButtonVariant {
 /**
  * Formats a count the short way GitHub does: 999, 1.2K, 48.9K, 1.3M (in "en-US").
  *
- * @throws {LibraryError} `invalid_option` with field `locale` when `Intl` rejects the locale.
+ * @throws {LibraryError} `invalid_option` with field `stars` when it isn't a non-negative integer,
+ * or `locale` when `Intl` rejects the locale.
  */
 export function formatStarCount(stars: number, locale: string = DEFAULT_STAR_LOCALE): string {
+  if (checkStars(stars) === null) throw new LibraryError("invalid_option", { field: "stars" });
   let format: Intl.NumberFormat;
   try {
     format = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });

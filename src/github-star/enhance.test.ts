@@ -194,10 +194,23 @@ test("cleanup before idle cancels the fetch", () => {
   const root = mount(button("o/n", null));
   const fetch = respond({ "o/n": 400 });
   const cleanup = enhanceStarButtons(root, { fetch });
+  expect(idle.pending()).toBe(1);
   cleanup();
+  expect(idle.pending()).toBe(0);
   idle.flush();
   expect(fetch).not.toHaveBeenCalled();
   expect(() => cleanup()).not.toThrow();
+});
+
+test("cleanup before the fallback timeout cancels it", async () => {
+  vi.stubGlobal("requestIdleCallback", undefined);
+  vi.stubGlobal("cancelIdleCallback", undefined);
+  const root = mount(button("o/n", null));
+  const fetch = respond({ "o/n": 400 });
+  enhanceStarButtons(root, { fetch })();
+  await settle();
+  await settle();
+  expect(fetch).not.toHaveBeenCalled();
 });
 
 test("cleanup during a fetch aborts it and leaves the DOM alone", async () => {

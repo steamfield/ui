@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes, ReactElement, ReactNode } from "react";
+import { STAR_BUTTON_PART, STAR_COUNT_PART, STAR_VALUE_PART } from "../../github-star/markup.ts";
 import {
   checkVariant,
   DEFAULT_STAR_LOCALE,
@@ -17,6 +18,7 @@ export interface GitHubStarButtonLabels {
   readonly unit?: string;
 }
 
+/** Props for {@link GitHubStarButton}; other anchor attributes pass through to the link. */
 export interface GitHubStarButtonProps
   extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "children" | "href"> {
   /** The repo as `owner/name`. */
@@ -27,6 +29,7 @@ export interface GitHubStarButtonProps
   readonly threshold?: number | undefined;
   /** Default "compact". */
   readonly variant?: StarButtonVariant | undefined;
+  /** The visible label and the announced unit after the count. */
   readonly labels?: GitHubStarButtonLabels | undefined;
   /** One line shown beside the button, outside the link, for content bodies. */
   readonly note?: ReactNode;
@@ -68,7 +71,7 @@ export function GitHubStarButton({
     <a
       {...anchorProps}
       href={href ?? defaultHref}
-      data-part="github-star"
+      data-part={STAR_BUTTON_PART}
       data-variant={checkedVariant}
       data-state={view.state}
       data-repo={repo}
@@ -81,8 +84,8 @@ export function GitHubStarButton({
         </span>
       ) : null}
       <span data-part="github-star-label">{starLabel}</span>{" "}
-      <span data-part="github-star-count" hidden={view.state === "uncounted"}>
-        <span data-part="github-star-value">{view.value ?? ""}</span>
+      <span data-part={STAR_COUNT_PART} hidden={view.state === "uncounted"}>
+        <span data-part={STAR_VALUE_PART}>{view.value ?? ""}</span>
         <span data-part="github-star-unit"> {unitLabel}</span>
       </span>
     </a>
