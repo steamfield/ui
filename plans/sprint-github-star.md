@@ -126,6 +126,7 @@ Test cases:
 
 ### Phase 2: live count refresh
 
+Tag: github-star-phase-2
 Demo: playground page gets an "enhanced" section wired to `enhanceStarButtons` against a stubbed fetch toggle (live GitHub optional), showing the count change in place and the cached second load.
 Depends on: phase 1
 
