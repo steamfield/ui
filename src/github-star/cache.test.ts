@@ -50,14 +50,13 @@ test.each([
 });
 
 test("storage that throws reads null and writes nothing, without throwing", () => {
-  vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+  const blocked = vi.fn(() => {
     throw new DOMException("blocked", "SecurityError");
   });
-  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-    throw new DOMException("full", "QuotaExceededError");
-  });
+  vi.stubGlobal("localStorage", { getItem: blocked, setItem: blocked });
   expect(() => writeCachedCount("steamfield/rr", 5, 1_000)).not.toThrow();
   expect(readCachedCount("steamfield/rr", 1_000, TTL)).toBeNull();
+  expect(blocked).toHaveBeenCalledTimes(2);
 });
 
 test("a localStorage getter that throws counts as no storage", () => {

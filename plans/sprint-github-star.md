@@ -78,6 +78,7 @@ Scaffold implements `state.ts` fully (S: small pure rules every lane needs), stu
 
 ### Phase 1: static star button (MVP)
 
+Scaffold: c3f73ba6b916f7413ac1488991e8e38abbd5d034
 Demo: `bun run playground`, open the github-star page: compact and split buttons at 0, 99, 100, 1234 and 48,900 stars, with and without a note, in light and dark.
 Test cases:
 - state: 99 at threshold 100 -> uncounted, value null; 100 -> counted "100"; 1234 -> "1.2K"; 48900 -> "48.9K"; 1_250_000 -> "1.3M"; null/undefined -> uncounted; threshold 0 and stars 0 -> counted "0"; locale "de-DE" 1234 -> "1234" style per Intl.
@@ -89,9 +90,9 @@ Test cases:
 
 | Lane | Size | Owns files | Reads | Tests | Model | Status | Branch | Done when |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| a | M | src/react/github-star/github-star-button.tsx, src/react/github-star/mark.tsx, src/react/github-star/github-star-regressions.test.tsx | contracts, src/github-star/state.ts, src/react/copy/copy-command.tsx | src/react/github-star/github-star-button.test.tsx | sonnet | pending | | component tests pass, typecheck clean |
-| b | M | src/github-star/styles.css, playground/pages/github-star.tsx, README.md | contracts, src/copy/styles.css, src/consent/styles.css | tests/stylesheets.test.ts, tests/browser/a11y.spec.ts | opus | pending | | stylesheet contract and a11y pass; playground page reviewed against ce:design |
-| c | S | src/github-star/fetch.ts, src/github-star/cache.ts, src/github-star/fetch-regressions.test.ts | contracts, src/copy/copy-text.ts | src/github-star/fetch.test.ts, src/github-star/cache.test.ts | sonnet | pending | | fetch and cache tests pass |
+| a | M | src/react/github-star/github-star-button.tsx, src/react/github-star/mark.tsx, src/react/github-star/github-star-regressions.test.tsx | contracts, src/github-star/state.ts, src/react/copy/copy-command.tsx | src/react/github-star/github-star-button.test.tsx | sonnet | merged | sprint/github-star-1a | component tests pass, typecheck clean |
+| b | M | src/github-star/styles.css, playground/pages/github-star.tsx, README.md | contracts, src/copy/styles.css, src/consent/styles.css | tests/stylesheets.test.ts, tests/browser/a11y.spec.ts | opus | running | sprint/github-star-1b | stylesheet contract and a11y pass; playground page reviewed against ce:design |
+| c | S | src/github-star/fetch.ts, src/github-star/cache.ts, src/github-star/fetch-regressions.test.ts | contracts, src/copy/copy-text.ts | src/github-star/fetch.test.ts, src/github-star/cache.test.ts | sonnet | merged | sprint/github-star-1c | fetch and cache tests pass |
 
 #### Lane a brief
 - Goal: `GitHubStarButton` renders the markup contract from `starButtonState`, server-side safe.
