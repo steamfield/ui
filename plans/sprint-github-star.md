@@ -91,7 +91,7 @@ Test cases:
 | Lane | Size | Owns files | Reads | Tests | Model | Status | Branch | Done when |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | a | M | src/react/github-star/github-star-button.tsx, src/react/github-star/mark.tsx, src/react/github-star/github-star-regressions.test.tsx | contracts, src/github-star/state.ts, src/react/copy/copy-command.tsx | src/react/github-star/github-star-button.test.tsx | sonnet | merged | sprint/github-star-1a | component tests pass, typecheck clean |
-| b | M | src/github-star/styles.css, playground/pages/github-star.tsx, README.md | contracts, src/copy/styles.css, src/consent/styles.css | tests/stylesheets.test.ts, tests/browser/a11y.spec.ts | opus | running | sprint/github-star-1b | stylesheet contract and a11y pass; playground page reviewed against ce:design |
+| b | M | src/github-star/styles.css, playground/pages/github-star.tsx, README.md | contracts, src/copy/styles.css, src/consent/styles.css | tests/stylesheets.test.ts, tests/browser/a11y.spec.ts | opus | merged | sprint/github-star-1b | stylesheet contract and a11y pass; playground page reviewed against ce:design |
 | c | S | src/github-star/fetch.ts, src/github-star/cache.ts, src/github-star/fetch-regressions.test.ts | contracts, src/copy/copy-text.ts | src/github-star/fetch.test.ts, src/github-star/cache.test.ts | sonnet | merged | sprint/github-star-1c | fetch and cache tests pass |
 
 #### Lane a brief
@@ -158,3 +158,7 @@ Per library phase: `bun run check` and `bun run test:a11y` green in the landing 
 ## Log
 
 - Plan critique (sonnet): applied all five. Repo validation now rejects `.`/`..` segments, backslashes and spaces, with lowercased `repoKey` for cache and dedupe; fetch and cache cases added for null/array bodies, string/float/huge counts, CR/LF tokens, bad stored counts and future timestamps; unknown-key field is the key's name; de-DE pinned to "1234"/"48.900"; enhance stub moved to phase 2's scaffold for the coverage gate; lane b no longer waits on lane a for its screenshot. Lane c stays in phase 1 although it adds nothing to the demo: it is file-disjoint and phase 2 needs it.
+- Lane 1a merged: accepted choices (note of undefined/null/false renders no group; icon false treated like null).
+- Lane 1c merged: accepted choices (unknown key checked before repo and token; non-string token is field `token`; cache helpers throw invalid_option on a bad repo). Its report found my cache test's `Storage.prototype` spy never reached happy-dom's localStorage; fixed the test on the landing branch.
+- Lane 1b merged after an inline check instead of a separate lane review (CSS, playground and docs only; the gate, axe and the final review cover it). Accepted: `--sf-github-star-bg` defaults to transparent rather than `--sf-bg`.
+- Builder agents isolate into the session's repo (steamfield), not steamfield-ui, so lanes run as general-purpose agents in worktrees created under steamfield-ui/.claude/worktrees/gs-<lane>.

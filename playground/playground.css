@@ -9,6 +9,7 @@
 @import "@steamfield/ui/markdown/styles.css";
 @import "@steamfield/ui/consent/styles.css";
 @import "@steamfield/ui/gif/styles.css";
+@import "@steamfield/ui/github-star/styles.css";
 
 @layer playground {
   :root {
